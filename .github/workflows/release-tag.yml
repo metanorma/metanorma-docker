@@ -95,6 +95,15 @@ jobs:
           gh pr create --head "${BRANCH}" --base main \
             --title "Bump version to ${DOCKER_TAG}" \
             --body "Version pins + lockfiles for metanorma-cli ${METANORMA_CLI_VERSION} (release-tag flow)."
+          # The base-branch policy (cla/ribose) reports a minute after the
+          # PR opens; the immediate merge in run 46254742245 raced it and
+          # died ("not mergeable: the base branch policy prohibits"). Wait
+          # for the policy to report CLEAN, then merge.
+          for _ in $(seq 1 60); do
+            st="$(gh pr view "${BRANCH}" --json mergeStateStatus -q .mergeStateStatus)"
+            [ "${st}" = "CLEAN" ] && break
+            sleep 10
+          done
           gh pr merge "${BRANCH}" --rebase
           git fetch origin main
           git checkout origin/main
