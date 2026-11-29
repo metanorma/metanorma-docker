@@ -86,7 +86,7 @@ GEM
       addressable (~> 2.8)
       base64 (~> 0.3)
     drb (2.2.3)
-    ea (0.6.174)
+    ea (0.6.168)
       benchmark (~> 0.5)
       leptris (~> 1.9)
       liquid (~> 5)
@@ -1259,6 +1259,7 @@ DEPENDENCIES
   base64
   benchmark
   csv
+  ea (= 0.6.168)
   faraday-retry
   html2doc (< 1.12.2)
   isodoc (< 3.7.21)
