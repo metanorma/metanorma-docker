@@ -501,21 +501,21 @@ GEM
       lutaml-model (~> 0.8, >= 0.8.162)
       parsanol (~> 1.3, >= 1.3.134)
     lens_core (0.1.0)
-    leptris (1.9.453.0-aarch64-linux)
+    leptris (1.9.454.0-aarch64-linux)
       ffi (~> 1.15)
-    leptris (1.9.453.0-aarch64-linux-musl)
+    leptris (1.9.454.0-aarch64-linux-musl)
       ffi (~> 1.15)
-    leptris (1.9.453.0-arm-linux)
+    leptris (1.9.454.0-arm-linux)
       ffi (~> 1.15)
-    leptris (1.9.453.0-arm-linux-musl)
+    leptris (1.9.454.0-arm-linux-musl)
       ffi (~> 1.15)
-    leptris (1.9.453.0-arm64-darwin)
+    leptris (1.9.454.0-arm64-darwin)
       ffi (~> 1.15)
-    leptris (1.9.453.0-x86_64-darwin)
+    leptris (1.9.454.0-x86_64-darwin)
       ffi (~> 1.15)
-    leptris (1.9.453.0-x86_64-linux)
+    leptris (1.9.454.0-x86_64-linux)
       ffi (~> 1.15)
-    leptris (1.9.453.0-x86_64-linux-musl)
+    leptris (1.9.454.0-x86_64-linux-musl)
       ffi (~> 1.15)
     libpng (1.6.58.6)
       ffi (~> 1.0)
@@ -630,7 +630,7 @@ GEM
       metanorma-iso (>= 3.4.2)
     metanorma-cc (2.9.2)
       metanorma-generic (~> 3.5.1)
-    metanorma-cli (1.18.7)
+    metanorma-cli (1.18.8)
       canon (>= 0.2.12)
       expressir (~> 2.4.73)
       git (>= 3.0)
@@ -672,7 +672,7 @@ GEM
       metanorma-utils
       nokogiri (~> 1.19)
       singleton
-    metanorma-document (0.5.17)
+    metanorma-document (0.5.18)
       base64
       glossarist (~> 2.14)
       isodoc-i18n (~> 1.5)
@@ -1261,7 +1261,7 @@ DEPENDENCIES
   faraday-retry
   html2doc (< 1.12.2)
   isodoc (< 3.7.21)
-  metanorma-cli (= 1.18.7)
+  metanorma-cli (= 1.18.8)
   metanorma-plugin-lutaml
   ostruct
   tsort
@@ -1381,14 +1381,14 @@ CHECKSUMS
   latex-decode (0.5.0) sha256=1c16650dd05afc9ce69ef625a0505cf8a9a0331720eea637aae7b6f770191d53
   latexmath (1.0.1) sha256=77c2a861354f786529ebfaeafdcdca098611b81b4b24406a6ca4c25e2e583e8d
   lens_core (0.1.0) sha256=9481ce7721be1b9ddb08e0edde349775849614d40a78ff05ec5887de2aa9e2b6
-  leptris (1.9.453.0-aarch64-linux) sha256=47d460759a0a0295b44988ae735704cde1f64141d999a7a6ff9c5515881553c4
-  leptris (1.9.453.0-aarch64-linux-musl) sha256=1d0f6c758a99d55165626b1f1d845ab4c6b5aa8d0c19f97370e57c7d42840098
-  leptris (1.9.453.0-arm-linux) sha256=b113b59a7cc9b55460785e4c9d0a976486d2c9d0c614a7b2ecc04c2a834a4c1c
-  leptris (1.9.453.0-arm-linux-musl) sha256=a528a1ea1689df10ce0980f9e231bd7023afe039ce40c6a219ac8a4a19d36dd9
-  leptris (1.9.453.0-arm64-darwin) sha256=40cd1f0fbe5e783c5944e8011882fc025d338bf7e63e85f340570678162f0051
-  leptris (1.9.453.0-x86_64-darwin) sha256=c4f1e3c86a83f933031e1111487a22ec3cda3ac6a9481b837c095ded7e5feecd
-  leptris (1.9.453.0-x86_64-linux) sha256=af86dc1c1b2bf0db44ce913b62e002a1d5d9850c00d9f6af36456b20d7a1f55b
-  leptris (1.9.453.0-x86_64-linux-musl) sha256=6cf7ff11c71ec7cc356e961643c5a80edd74758cf94bcd5db69b6c97cb75cb66
+  leptris (1.9.454.0-aarch64-linux) sha256=5c0a4b8e8047a1eade7b7322e54658106ab3ee7d6a44a0e711ed870ec02d44ae
+  leptris (1.9.454.0-aarch64-linux-musl) sha256=b2c518cd69081eec6249288798363a4ed74a5635a138c9a354263e74b34a5639
+  leptris (1.9.454.0-arm-linux) sha256=435d395a9597016b9b225c4c0221feb2ee9680a4bb9d382c77c4a61ef1c24789
+  leptris (1.9.454.0-arm-linux-musl) sha256=1705f5996bcdac677b7f5411145bbce228d29077021565e5c4b80e130725fc42
+  leptris (1.9.454.0-arm64-darwin) sha256=3aa8b83558113cd272dfaca3d684d108848a7a2cc44d677ee34b4b6d7d996dd9
+  leptris (1.9.454.0-x86_64-darwin) sha256=e4077cfe9edb726e60bb7bf488c6628f78a9229ffdce69316b72213a69a6b297
+  leptris (1.9.454.0-x86_64-linux) sha256=ebc121bd92d2214c4f9cddd69d8360ec3986ca9ae0f89eaef80266aaa9cde4a5
+  leptris (1.9.454.0-x86_64-linux-musl) sha256=8368a9a312911fb46807a4c9bd6ae419a36559b7ada5315c30ab58910f7db6ba
   libpng (1.6.58.6) sha256=6cc9164de9934d91f56f7e106db17ce1965343538f7a725e22d8ba0019616425
   libpng (1.6.58.6-aarch64-linux) sha256=57d4a32abae936cd3b0bafdf4a7ce701973a638e07ca9d80e044d4da9465b4da
   libpng (1.6.58.6-aarch64-linux-musl) sha256=d9153b68aaa0e47126aade3a617ba6663fbcfbcf584c4fc7d6e86707b13e5664
@@ -1418,9 +1418,9 @@ CHECKSUMS
   metanorma (2.5.28) sha256=c3ad7dc473697d7d9d11723559e97a01f3eb659bf238aac5cc283fed76e863e7
   metanorma-bipm (2.9.3) sha256=0e9641fe49059c454d1a9b168013e3017292ad62d4876194d9c71b02f9bd9397
   metanorma-cc (2.9.2) sha256=36651d5e6300847fed525829dc3c2557e4ac0748d26fdb00fcd3bd6f2e200b46
-  metanorma-cli (1.18.7) sha256=a24a9a1a6874ea70553106a849e71c1640d25273e83ecec4aa4c1f1f4bbbcfb5
+  metanorma-cli (1.18.8) sha256=0daab221dd54fe518dc10447ed2bd620da5a2eb9d91fb185d7162b3b206ad9a6
   metanorma-core (0.2.11) sha256=0e977856122a9fb5f96db17dbe1b299a9090233f24c049367735d4527e0e6240
-  metanorma-document (0.5.17) sha256=ace5e374afddcecc29b159d4fa1c7d230ef2cb5b8f31992c602c0c50ea9f1683
+  metanorma-document (0.5.18) sha256=20d0521b1964322078e57580f533c6684ede67a4dd6dd4ee311a63b07adde48b
   metanorma-gb (1.5.11) sha256=fdde2a5d49aded7696e734ff211e741f86ea3fda123ade90a73592281dbd5280
   metanorma-generic (3.5.3) sha256=49be0f8771c3f7c0c8fc82eef3d9297d6450db1b8c8f2f8b10be6a29f5ec1d8b
   metanorma-iec (2.9.4) sha256=952d8c7872f7a22438b9745de18d8cb31e297e24969863542c5145940477f28b
