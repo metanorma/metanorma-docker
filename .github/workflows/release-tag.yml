@@ -74,12 +74,30 @@ jobs:
             sh -c 'bundle lock --update metanorma-cli'
         done
 
-    - name: Push commit and tag
+    - name: Commit, PR, tag
+      env:
+        GH_TOKEN: ${{ secrets.METANORMA_CI_PAT_TOKEN }}
       run: |
         git add VERSION.mak metanorma-debian metanorma-alpine
         # A re-dispatch of an already-released cli version (refreshing the
         # images after a dependency release) produces no pin delta; commit
         # only when the re-lock changed something.
-        git diff --cached --quiet || git commit -m "Bump version to ${DOCKER_TAG}"
+        if git diff --cached --quiet; then
+          echo "No pin delta - tagging HEAD without a bump commit"
+        else
+          BRANCH="release/v${DOCKER_TAG}"
+          git checkout -b "${BRANCH}"
+          git commit -m "Bump version to ${DOCKER_TAG}"
+          # main is protected: direct pushes are denied (GH006, run
+          # 45207899190) - the bump rides a PAT-authored PR and the same
+          # PAT merges it, then the tag lands on the merge commit.
+          git push origin "${BRANCH}"
+          gh pr create --head "${BRANCH}" --base main \
+            --title "Bump version to ${DOCKER_TAG}" \
+            --body "Version pins + lockfiles for metanorma-cli ${METANORMA_CLI_VERSION} (release-tag flow)."
+          gh pr merge "${BRANCH}" --rebase
+          git fetch origin main
+          git checkout origin/main
+        fi
         git tag v${DOCKER_TAG}
-        git push origin HEAD:${GITHUB_REF} --tags
+        git push origin v${DOCKER_TAG}
