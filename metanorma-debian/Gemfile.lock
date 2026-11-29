@@ -1258,7 +1258,6 @@ DEPENDENCIES
   base64
   benchmark
   csv
-  ea (= 0.6.168)
   faraday-retry
   html2doc (< 1.12.2)
   isodoc (< 3.7.21)
