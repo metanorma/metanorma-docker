@@ -125,7 +125,7 @@ jobs:
         if [ "$IS_MAIN" == "true" ]; then
           echo "result=" >> $GITHUB_OUTPUT
         else
-          echo "result=prefix=${{ matrix.root_image.id }}-,onlatest=true" >> $GITHUB_OUTPUT
+          echo "result=prefix=${{ matrix.root_image.id }}-,onlatest=auto" >> $GITHUB_OUTPUT
         fi
 
     - name: Show label prefix calculation
@@ -418,7 +418,7 @@ jobs:
         if [ "$IS_MAIN" == "true" ]; then
           echo "result=" >> $GITHUB_OUTPUT
         else
-          echo "result=prefix=${{ matrix.root_image.id }}-,onlatest=true" >> $GITHUB_OUTPUT
+          echo "result=prefix=${{ matrix.root_image.id }}-,onlatest=auto" >> $GITHUB_OUTPUT
         fi
 
     - name: Show label prefix calculation
