@@ -24,7 +24,15 @@ set -euo pipefail
 IMAGE="${1:?usage: run-bundle-authority.sh <image-ref>}"
 FIXTURE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="$(mktemp -d)"
-trap 'chmod -R u+w "${WORK}" 2>/dev/null || true; rm -rf "${WORK}"' EXIT
+# The fixture is built by a root container, so its files are root-owned on
+# Linux runners: the cleanup runs through the image itself and never fails
+# the gate.
+cleanup() {
+  docker run --rm -v "${WORK}:/w" --entrypoint /bin/sh "${IMAGE}" \
+    -c 'chmod -R u+rwX /w 2>/dev/null; rm -rf /w/unrelated-repo /w/target' >/dev/null 2>&1 || true
+  rm -rf "${WORK}" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
 
 echo ":: ${IMAGE} — (a) unrelated vendored bundle + wrapper unsets -> image bundle"
 docker run --rm \
