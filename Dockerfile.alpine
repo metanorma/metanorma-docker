@@ -98,6 +98,19 @@ ENV JAVA_HOME=/usr/lib/jvm/default-jvm \
     RELATON_FETCH_PARALLEL=1 \
     FONTIST_PATH="/config"
 
+# Bundle authority (metanorma-docker#291): the image's own bundle is the
+# only default — nothing is inferred from a mounted tree. The entrypoint
+# clears the ambient bundler variables that would let Bundler re-root the
+# gem path into whatever repository happens to be mounted; the `metanorma`
+# launcher shim (ahead of /usr/local/bundle/bin on PATH) re-asserts the
+# same right before Ruby starts, for wrapper shells that unset those
+# variables on their way in. MN_BUNDLE_PATH is the explicit opt-in for a
+# repository that carries its own vendored bundle (see README).
+COPY docker/mn-bundle-authority.sh /usr/local/lib/mn-bundle-authority.sh
+COPY --chmod=755 docker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY --chmod=755 docker/metanorma /usr/local/mn/bin/metanorma
+ENV PATH=/usr/local/mn/bin:$PATH
+
 # Set up volume for fonts
 VOLUME /config/fonts
 
@@ -105,4 +118,5 @@ VOLUME /config/fonts
 WORKDIR /metanorma
 
 # Set entrypoint
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["metanorma"]
