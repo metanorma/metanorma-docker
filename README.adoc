@@ -158,7 +158,9 @@ docker run -v "$PWD":/metanorma metanorma/metanorma metanorma compile iso -x xml
 The above command uses a couple assumptions set in the built container itself, including:
 
 * the `/metanorma` path is set within the container's `WORKDIR`
-* the `metanorma` command is set in the container's `ENTRYPOINT`
+* the `metanorma` command is the container's default command (`CMD`), run
+  through the bundle-authority `ENTRYPOINT` (see
+  <<Which gem bundle the image uses>>)
 
 The full command is actually this:
 
@@ -166,6 +168,63 @@ The full command is actually this:
 ----
 docker run -v "$PWD":/metanorma/ -w /metanorma metanorma/metanorma metanorma compile {flavor} -x {extensions} {my-document-file}
 ----
+
+=== Which gem bundle the image uses
+
+The image's own bundle (`/usr/local/bundle`, driven by `/setup/Gemfile`) is
+the only default. It is authoritative: nothing is ever inferred from the
+mounted tree. The image's `ENTRYPOINT` (`docker-entrypoint.sh`) clears the
+ambient variables that would otherwise let Bundler and RubyGems resolve a
+bundle from the environment, and the `metanorma` launcher shim
+(`/usr/local/mn/bin/metanorma`, ahead of the RubyGems binstub on `PATH`)
+re-asserts the same right before Ruby starts — so a wrapper shell that unsets
+`BUNDLE_GEMFILE`/`RUBYOPT` on its way in cannot re-open that inference
+(metanorma-docker#291).
+
+Why this matters: metanorma-cli discovers flavors through Bundler. With an
+empty `BUNDLE_GEMFILE`, Bundler searches the working directory's parent chain
+for a `Gemfile` — under a broad mount (`-v "$HOME/src:/work"`) that is
+whatever repository happens to sit there — and with `BUNDLE_PATH` set it
+re-roots `GEM_HOME` to that repository's `vendor/linux-bundle`, dropping the
+image's bundle from the gem path. The compile then fails far from the cause,
+e.g. `Could not find 'metanorma-plugin-lutaml' (>= 0) among 46 total gem(s)`
+for a gem the image certainly ships.
+
+==== Using a repository's own vendored bundle (MN_BUNDLE_PATH)
+
+A repository that carries its own vendored bundle opts in explicitly with one
+variable. `MN_BUNDLE_PATH` is the bundle's gem directory, honored verbatim:
+that path — and only it — is prepended to `GEM_PATH`, ahead of the path list
+RubyGems uses by default (an explicit `GEM_PATH` would otherwise drop Ruby's
+default-gem directory), and the caller's bundler environment is left
+untouched. Unset, the image never looks at the mount for bundles.
+
+[source,sh]
+----
+docker run --rm \
+  -v "$PWD":/metanorma -w /metanorma \
+  -e MN_BUNDLE_PATH=/metanorma/vendor/linux-bundle/ruby/4.0.0 \
+  -e BUNDLE_GEMFILE=/metanorma/Gemfile \
+  -e BUNDLE_PATH=vendor/linux-bundle \
+  metanorma/metanorma metanorma compile -x xml document.adoc
+----
+
+The `ruby/4.0.0` segment is the Ruby ABI of the image (`RUBY_VERSION` in
+`VERSION.mak`); a vendored bundle built for another Ruby version cannot be
+used by the image.
+
+Migration note: before this change the image implicitly picked up whichever
+repository's `Gemfile` and vendored bundle were visible from the working
+directory, whenever `BUNDLE_GEMFILE` was left empty. That implicit
+auto-detection is gone. Repositories that relied on it — the flavor and
+sample trees that carry a `vendor/linux-bundle` (e.g. the `mn-samples-*`
+clones and the IHO/IALA product-specification repositories) — must set
+`MN_BUNDLE_PATH` (with `BUNDLE_GEMFILE` pointing at their own `Gemfile`) to
+keep using their own bundle, or simply drop those variables to compile on the
+image's bundle.
+
+Guidance that applies either way: mount only the working repository, never a
+broad parent directory such as `$HOME/src`.
 
 
 === Updating your document to support Docker compilation
@@ -453,7 +512,10 @@ docker run -v "$PWD":/metanorma my-organization/metanorma:custom metanorma compi
 ----
 
 WARNING: If you override the default Metanorma `ENTRYPOINT` or `CMD` in your
-custom image, you will need to adjust the command accordingly.
+custom image, you will need to adjust the command accordingly. Overriding the
+`ENTRYPOINT` skips the bundle-authority environment (the `metanorma` launcher
+shim still enforces the image's own bundle; see
+<<Which gem bundle the image uses>>).
 
 
 == Development guide

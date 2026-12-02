@@ -1,0 +1,20 @@
+#!/bin/sh
+#
+# metanorma — the image's launcher shim for the RubyGems binstub
+# (metanorma-docker#291). Installed ahead of /usr/local/bundle/bin on PATH.
+#
+# metanorma-cli discovers flavors through Bundler (`Bundler.load.specs`).
+# With BUNDLE_GEMFILE empty, Bundler searches the working directory's
+# parent chain for a Gemfile — under a broad mount that is some unrelated
+# repository — and with BUNDLE_PATH set it re-roots GEM_HOME to that
+# repository's vendored bundle, dropping the image's bundle from the gem
+# path. The entrypoint closes that; this shim closes it again right before
+# Ruby starts, for wrappers that unset the entrypoint's variables.
+#
+# MN_BUNDLE_PATH (explicit opt-in) leaves the caller's bundler environment
+# untouched, so a repository's own vendored bundle is used as requested.
+
+. /usr/local/lib/mn-bundle-authority.sh
+mn_bundle_authority_cli
+
+exec /usr/local/bundle/bin/metanorma "$@"

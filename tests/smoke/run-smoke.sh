@@ -42,4 +42,8 @@ docker run --rm \
     done
   '
 
+# Bundle-authority gate (metanorma-docker#291): the image's own bundle stays
+# the only default regardless of what the mount contains.
+tests/smoke/run-bundle-authority.sh "${IMAGE}"
+
 echo "smoke PASS: ${IMAGE}"
