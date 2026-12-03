@@ -24,6 +24,13 @@ REPO_GIT_NAME ?= $(shell git config --get remote.origin.url)
 #    smallest footprint.
 IMAGE_TYPES ?= metanorma-debian metanorma-alpine
 
+# Every variant carries the same generated Gemfile. The Gemfile CONTENT is
+# the root Gemfile (the single source of truth): the variants differ only in
+# their base OS, and each resolves its own dependency tree inside its own
+# build — no lockfile is ever committed.
+GEMFILE_VARIANTS := metanorma-debian metanorma-alpine metanorma-windows
+GEMFILE_COPIES := $(addsuffix /Gemfile,$(GEMFILE_VARIANTS))
+
 GET_PLATFORM = $(patsubst metanorma-%,%,$(1))
 
 DOCKER_LOGIN_USERNAME ?=
@@ -114,3 +121,25 @@ build: $(addprefix build-, $(IMAGE_TYPES))
 test: $(addprefix test-, $(IMAGE_TYPES))
 tp: $(addprefix tp-, $(IMAGE_TYPES))
 latest-tp: $(addprefix latest-tp-, $(IMAGE_TYPES))
+
+# ---- Gemfile SSOT ---------------------------------------------------------
+# The root Gemfile is the only place a dependency is declared. The variant
+# copies are generated, never edited: `make gemfiles` regenerates them and
+# `make gemfiles-check` (the CI gate) fails on any drift, so the variants
+# cannot diverge again.
+$(GEMFILE_COPIES): Gemfile
+	cp Gemfile $@
+
+gemfiles: $(GEMFILE_COPIES)
+
+gemfiles-check: | $(GEMFILE_COPIES)
+	@for f in $(GEMFILE_COPIES); do \
+		if ! cmp -s Gemfile "$$f"; then \
+			echo "DRIFT: $$f differs from the root Gemfile (run: make gemfiles)"; \
+			exit 1; \
+		fi; \
+	done
+	@echo "variant Gemfiles are identical to the root Gemfile"
+
+.PHONY: gemfiles gemfiles-check
+

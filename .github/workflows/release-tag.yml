@@ -52,36 +52,27 @@ jobs:
       run: |
         sed -i.bak "s/^IMAGE_VERSION := .*$/IMAGE_VERSION := ${METANORMA_CLI_VERSION}/" VERSION.mak
         rm -f VERSION.mak.bak
-        for variant in metanorma-debian metanorma-alpine; do
-          sed -i.bak "s/gem \"metanorma-cli\", \"= .*\"/gem \"metanorma-cli\", \"= ${METANORMA_CLI_VERSION}\"/" ${variant}/Gemfile
-          rm -f ${variant}/Gemfile.bak
-        done
+        # The root Gemfile is the single source of truth for every variant;
+        # `make gemfiles` fans the bump out to the variant copies (debian,
+        # alpine AND windows), so no variant can lag the release again.
+        sed -i.bak "s/gem \"metanorma-cli\", \"= .*\"/gem \"metanorma-cli\", \"= ${METANORMA_CLI_VERSION}\"/" Gemfile
+        rm -f Gemfile.bak
+        make gemfiles
+        make gemfiles-check
 
-    # Image builds install with BUNDLE_DEPLOYMENT, so the committed
-    # lockfiles must track the Gemfile bump. Re-lock inside the same base
-    # images the builds use, so bundler matches (and only the bumped gem's
-    # subtree re-resolves).
-    - name: Re-lock variant dependency trees
-      run: |
-        ruby_version=$(grep '^RUBY_VERSION :=' VERSION.mak | cut -d ' ' -f 3)
-        alpine_ruby=$(grep '^ALPINE_RUBY_VERSION :=' VERSION.mak | cut -d ' ' -f 3)
-        for variant in metanorma-debian metanorma-alpine; do
-          case ${variant} in
-            metanorma-debian) image="ruby:${ruby_version}-slim" ;;
-            metanorma-alpine) image="ruby:${alpine_ruby}-alpine" ;;
-          esac
-          docker run --rm -v "$GITHUB_WORKSPACE/${variant}":/lock -w /lock "${image}" \
-            sh -c 'bundle lock --update metanorma-cli'
-        done
+    # No re-lock step: lockfiles are never committed here. Each image
+    # resolves its tree inside its own build (Dockerfile.debian/alpine),
+    # so a release cannot be stranded by a stale committed constraint — the
+    # failure that left cli 1.18.10/1.18.11 without images.
 
     - name: Commit, PR, tag
       env:
         GH_TOKEN: ${{ secrets.METANORMA_CI_PAT_TOKEN }}
       run: |
-        git add VERSION.mak metanorma-debian metanorma-alpine
+        git add VERSION.mak Gemfile metanorma-debian/Gemfile metanorma-alpine/Gemfile metanorma-windows/Gemfile
         # A re-dispatch of an already-released cli version (refreshing the
         # images after a dependency release) produces no pin delta; commit
-        # only when the re-lock changed something.
+        # only when the pins changed something.
         if git diff --cached --quiet; then
           echo "No pin delta - tagging HEAD without a bump commit"
         else
@@ -94,7 +85,7 @@ jobs:
           git push origin "${BRANCH}"
           gh pr create --head "${BRANCH}" --base main \
             --title "Bump version to ${DOCKER_TAG}" \
-            --body "Version pins + lockfiles for metanorma-cli ${METANORMA_CLI_VERSION} (release-tag flow)."
+            --body "Version pins for metanorma-cli ${METANORMA_CLI_VERSION} (release-tag flow)."
           # The base-branch policy (cla/ribose) reports a minute after the
           # PR opens; the immediate merge in run 46254742245 raced it and
           # died ("not mergeable: the base branch policy prohibits"). Wait

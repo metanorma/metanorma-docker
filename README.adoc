@@ -595,10 +595,13 @@ make {build,test,push,tag,clean-remote,clean-local}-{container-flavor}
 
 === Updating container flavors
 
-Each variant pins `metanorma-cli` in its `Gemfile` **plus a committed
-`Gemfile.lock`** — image builds install strictly from the lockfile
-(`BUNDLE_DEPLOYMENT`), so the whole dependency tree is reproducible; bump
-dependencies via a lockfile update. The Debian base image tag comes from
+Each variant carries the same `Gemfile` — a generated copy of the root
+`Gemfile`, which is the single source of truth and declares only
+`metanorma-cli`. No lockfile is committed: each image resolves its
+dependency tree inside its own build, around that one pinned gem, so the
+tree always matches the `metanorma-cli` release it ships. `make gemfiles`
+regenerates the variant copies and `make gemfiles-check` fails if one
+drifts. The Debian base image tag comes from
 `RUBY_VERSION` in `VERSION.mak` (passed to the build as the `RUBY_VERSION`
 build-arg), and the image-level version lives in `IMAGE_VERSION` in the
 same file. The `release-tag` workflow updates the version pins for a new

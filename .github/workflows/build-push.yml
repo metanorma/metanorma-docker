@@ -6,6 +6,7 @@ on:
     tags:
     - '*'
     paths:
+      - 'Gemfile'
       - 'Dockerfile.alpine'
       - 'Dockerfile.debian'
       - 'VERSION.mak'
@@ -18,6 +19,7 @@ on:
       - '.github/workflows/build-push.yml'
   pull_request:
     paths:
+      - 'Gemfile'
       - 'Dockerfile.alpine'
       - 'Dockerfile.debian'
       - 'VERSION.mak'
@@ -53,6 +55,14 @@ jobs:
       foreign_pr: ${{ steps.check.outputs.foreign_pr }}
     steps:
     - uses: actions/checkout@v4
+
+    # The variant Gemfiles are generated copies of the root Gemfile (the
+    # single source of truth). Fail here, before any image is built, if one
+    # drifted: the variants exist only because their base OSes differ, so
+    # their Gemfile content must stay identical.
+    - name: Variant Gemfiles match the root Gemfile
+      run: make gemfiles-check
+
     - id: version
       run: |
         export CLI_VERSION=$(grep '^IMAGE_VERSION :=' VERSION.mak | cut -d ' ' -f 3)
