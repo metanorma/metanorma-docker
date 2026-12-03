@@ -18,4 +18,4 @@
 # images (metanorma-docker#282).
 source "https://rubygems.org"
 
-gem "metanorma-cli", "= 1.18.11"
+gem "metanorma-cli", "= 1.18.10"
