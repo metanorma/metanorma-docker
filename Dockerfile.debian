@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1
 # Debian variant — the default Metanorma image, built the Docker-native
-# way: a stock Ruby base image plus `bundle install` against the committed
-# Gemfile.lock (BUNDLE_DEPLOYMENT at build time pins the whole dependency
-# tree), compiled in-image with buildx for linux/amd64 and linux/arm64.
+# way: a stock Ruby base image plus `bundle install` against the variant
+# Gemfile, compiled in-image with buildx for linux/amd64 and linux/arm64.
+# The dependency tree is resolved inside the builder and the lockfile it
+# writes is carried into the runtime (never committed to git: the image
+# floats its tree around the one pinned gem, metanorma-cli).
 # The builder stage keeps the full build stack out of the final image, but
 # the runtime keeps the minimal toolchain needed to compile native gem
 # extensions, so the documented `bundle install` / `bundle exec metanorma`
@@ -15,7 +17,7 @@
 ARG RUBY_VERSION=4.0.7
 
 # ---------------------------------------------------------------------------
-# Builder: compile the locked toolchain. Nothing here ships in the image.
+# Builder: resolve and compile the toolchain. Nothing here ships in the image.
 # ---------------------------------------------------------------------------
 FROM ruby:${RUBY_VERSION}-slim AS builder
 
@@ -27,7 +29,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     BUNDLE_WITHOUT="development:test"
 
 RUN mkdir -p /setup
-COPY $METANORMA_IMAGE_NAME/Gemfile $METANORMA_IMAGE_NAME/Gemfile.lock /setup/
+COPY $METANORMA_IMAGE_NAME/Gemfile /setup/
 WORKDIR /setup
 
 # Install build dependencies and compile the toolchain
@@ -46,7 +48,7 @@ RUN --mount=type=secret,id=bundle_config,dst=/usr/local/bundle/config \
       libffi-dev \
       libyaml-dev \
       zlib1g-dev && \
-    BUNDLE_FROZEN=true bundle install && \
+    bundle install && \
     find /usr/local/bundle/gems -type d -name 'spec' -prune -exec rm -r "{}" \; && \
     find /usr/local/bundle/gems -type d -name 'test' -prune -exec rm -r "{}" \;
 
@@ -125,9 +127,11 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Copy the compiled toolchain and its lockfile
+# Copy the compiled toolchain, the Gemfile it was resolved from, and the
+# lockfile the builder wrote: the runtime bundle is frozen to exactly what
+# was installed, so the mounted repository can never re-root it.
 COPY --from=builder /usr/local/bundle /usr/local/bundle
-COPY $METANORMA_IMAGE_NAME/Gemfile $METANORMA_IMAGE_NAME/Gemfile.lock /setup/
+COPY --from=builder /setup/Gemfile /setup/Gemfile.lock /setup/
 
 # Update fontist
 RUN fontist update

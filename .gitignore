@@ -1,0 +1,12 @@
+# Lockfiles are never committed here (owner law): every image resolves its
+# dependency tree inside its own build, around the single pinned gem in the
+# root Gemfile (metanorma-cli). A committed lockfile is a second authority
+# for the tree, and a stale constraint in one is what stranded the
+# cli 1.18.10/1.18.11 images — the release-tag re-lock step could not
+# satisfy an exact cap that a newer cli release had already outrun.
+Gemfile.lock
+**/Gemfile.lock
+
+# Generated variant Gemfiles are the only other build inputs, and those ARE
+# committed (the Docker build context and Dependabot read them in place):
+# they are copies of the root Gemfile, kept honest by `make gemfiles-check`.
