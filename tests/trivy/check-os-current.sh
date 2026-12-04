@@ -30,15 +30,18 @@ echo "Checking OS packages are current in image: ${IMAGE}"
 # nothing when the image is current. Exit 3 means the OS is not supported.
 # shellcheck disable=SC2016 # expanded inside the container, not here
 inner='
+set -eu
 . /etc/os-release
 case " ${ID:-} ${ID_LIKE:-} " in
   *" alpine "*)
     apk update -q >&2
-    apk upgrade --simulate --no-cache | grep "Upgrading" || true
+    sim="$(apk upgrade --simulate --no-cache)"
+    printf "%s\n" "${sim}" | grep "Upgrading" || true
     ;;
   *" debian "*)
     apt-get update -qq >&2
-    apt-get -s upgrade | grep "^Inst " || true
+    sim="$(apt-get -s upgrade)"
+    printf "%s\n" "${sim}" | grep "^Inst " || true
     ;;
   *)
     echo "unsupported OS: ${ID:-unknown}" >&2
