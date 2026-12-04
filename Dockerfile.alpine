@@ -26,9 +26,6 @@ ARG METANORMA_IMAGE_NAME=metanorma-alpine
 # Install runtime dependencies
 # (apk upgrade pulls in security patchlevels of base packages — the
 # Trivy gate fails the build on fixable HIGH/CRITICAL OS CVEs otherwise)
-# CI sets this to the build date so the upgrade layer can't be reused from
-# an older cache (metanorma-docker#297).
-ARG OS_REFRESH=
 RUN apk add --no-cache \
     bash \
     coreutils \

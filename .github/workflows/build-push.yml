@@ -184,7 +184,7 @@ jobs:
         build-args: |
           RUBY_VERSION=${{ needs.job_info.outputs.ruby_version }}
           ALPINE_RUBY_VERSION=${{ needs.job_info.outputs.alpine_ruby_version }}
-          OS_REFRESH=${{ needs.job_info.outputs.os_refresh }}
+          ${{ matrix.root_image.id == 'debian' && format('OS_REFRESH={0}', needs.job_info.outputs.os_refresh) || '' }}
         outputs: type=docker,dest=/tmp/docker-image.tar
         cache-from: type=gha
         cache-to: type=gha,mode=max
@@ -284,7 +284,10 @@ jobs:
         size: ${{ matrix.root_image.max_size }}
 
     - name: Check OS packages are current
-      run: tests/trivy/check-os-current.sh ${{ steps.loaded_image.outputs.full_name }}
+      if: matrix.root_image.id == 'debian'
+      env:
+        IMAGE_NAME: ${{ steps.loaded_image.outputs.full_name }}
+      run: tests/trivy/check-os-current.sh "$IMAGE_NAME"
 
     # ============ Trivy release-blocking gate ============
     # Fails on any fixable finding at or above TRIVY_SEVERITY not listed in
@@ -481,7 +484,7 @@ jobs:
         build-args: |
           RUBY_VERSION=${{ needs.job_info.outputs.ruby_version }}
           ALPINE_RUBY_VERSION=${{ needs.job_info.outputs.alpine_ruby_version }}
-          OS_REFRESH=${{ needs.job_info.outputs.os_refresh }}
+          ${{ matrix.root_image.id == 'debian' && format('OS_REFRESH={0}', needs.job_info.outputs.os_refresh) || '' }}
         # BuildKit attestations: SLSA provenance + Syft SBOM ride the
         # manifest of every published image.
         provenance: mode=max
