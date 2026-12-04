@@ -51,6 +51,7 @@ jobs:
       version: ${{ steps.version.outputs.result }}
       ruby_version: ${{ steps.ruby_version.outputs.result }}
       alpine_ruby_version: ${{ steps.alpine_ruby_version.outputs.result }}
+      os_refresh: ${{ steps.os_refresh.outputs.result }}
       head_tag: ${{ steps.check.outputs.head_tag }}
       foreign_pr: ${{ steps.check.outputs.foreign_pr }}
     steps:
@@ -75,6 +76,8 @@ jobs:
         echo "result=$(grep '^ALPINE_RUBY_VERSION :=' VERSION.mak | cut -d ' ' -f 3)" >> $GITHUB_OUTPUT
     - name: Show version number
       run: echo ${{ steps.version.outputs.result }}
+    - id: os_refresh
+      run: echo "result=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
     - name: Retrieve tags
       run: git fetch --depth=1 origin +refs/tags/*:refs/tags/*
     - name: Set output variables
@@ -181,6 +184,7 @@ jobs:
         build-args: |
           RUBY_VERSION=${{ needs.job_info.outputs.ruby_version }}
           ALPINE_RUBY_VERSION=${{ needs.job_info.outputs.alpine_ruby_version }}
+          OS_REFRESH=${{ needs.job_info.outputs.os_refresh }}
         outputs: type=docker,dest=/tmp/docker-image.tar
         cache-from: type=gha
         cache-to: type=gha,mode=max
@@ -278,6 +282,9 @@ jobs:
       with:
         image: ${{ steps.loaded_image.outputs.full_name }}
         size: ${{ matrix.root_image.max_size }}
+
+    - name: Check OS packages are current
+      run: tests/trivy/check-os-current.sh ${{ steps.loaded_image.outputs.full_name }}
 
     # ============ Trivy release-blocking gate ============
     # Fails on any fixable finding at or above TRIVY_SEVERITY not listed in
@@ -474,6 +481,7 @@ jobs:
         build-args: |
           RUBY_VERSION=${{ needs.job_info.outputs.ruby_version }}
           ALPINE_RUBY_VERSION=${{ needs.job_info.outputs.alpine_ruby_version }}
+          OS_REFRESH=${{ needs.job_info.outputs.os_refresh }}
         # BuildKit attestations: SLSA provenance + Syft SBOM ride the
         # manifest of every published image.
         provenance: mode=max
