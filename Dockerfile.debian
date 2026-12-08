@@ -88,6 +88,9 @@ RUN mkdir -p /usr/share/man/man1
 # gcc only recommends it, which --no-install-recommends drops. No g++:
 # the metanorma stack ships no C++ extensions outside the precompiled
 # platform gems.
+# CI sets this to the build date so the upgrade layer can't be reused from
+# an older cache (metanorma-docker#297).
+ARG OS_REFRESH=
 RUN apt-get update && \
     apt-get --no-install-recommends install -y \
       ca-certificates \
